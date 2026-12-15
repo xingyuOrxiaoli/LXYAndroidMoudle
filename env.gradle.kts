@@ -24,3 +24,15 @@ val deps = mapOf(
 )
 
 extra["deps"] = deps
+
+//添加 keystore.properties
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+var keystoreProperties : java.util.Properties? = null
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties = java.util.Properties()
+    keystorePropertiesFile.inputStream().use {
+        keystoreProperties?.load(it)
+    }
+}
+extra["keystoreProperties"] = keystoreProperties

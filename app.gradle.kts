@@ -4,6 +4,7 @@ import org.gradle.kotlin.dsl.withGroovyBuilder
 val isRelease = providers.gradleProperty("isRelease").get().toBoolean()
 val deps = rootProject.extra["deps"] as Map<String, String>
 
+val keystoreProperties = rootProject.extra["keystoreProperties"] as java.util.Properties
 fun isApplication(): Boolean {
     if (!isRelease) {
         return true;
@@ -37,6 +38,17 @@ android.withGroovyBuilder {
         }
     }
 
+    var releaseSigning: Any? = null
+    if (isApplication() && keystoreProperties != null) {
+        "signingConfigs" {
+            releaseSigning = "create"("release") {
+                setProperty("storeFile", rootProject.file(keystoreProperties.getProperty("storeFile")))
+                setProperty("storePassword", keystoreProperties.getProperty("storePassword"))
+                setProperty("keyAlias", keystoreProperties.getProperty("keyAlias"))
+                setProperty("keyPassword", keystoreProperties.getProperty("keyPassword"))
+            }
+        }
+    }
     "buildTypes" {
         "debug" {
             setProperty("minifyEnabled", false)
@@ -44,6 +56,9 @@ android.withGroovyBuilder {
         "release" {
             setProperty("minifyEnabled", false)
             "proguardFiles"(optimize, "proguard-rules.pro")
+            if (releaseSigning != null) {
+                setProperty("signingConfig", releaseSigning)
+            }
         }
     }
     "compileOptions" {
