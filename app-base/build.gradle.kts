@@ -1,9 +1,23 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.android) apply false
 }
 
 apply(from = rootProject.file("app.gradle.kts"))
-android {
-    namespace = "com.lxy.app_base"
+val isRelease = providers.gradleProperty("isRelease").get().toBoolean()
+
+extensions.configure<CommonExtension<*, *, *, *, *, *>>("android") {
+    namespace = "com.lxy.base"
+}
+
+if (!isRelease) {
+    extensions.configure<ApplicationExtension>("android") {
+        defaultConfig {
+            applicationId = "com.lxy.base"
+        }
+    }
 }

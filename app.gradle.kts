@@ -4,11 +4,27 @@ import org.gradle.kotlin.dsl.withGroovyBuilder
 val isRelease = providers.gradleProperty("isRelease").get().toBoolean()
 val deps = rootProject.extra["deps"] as Map<String, String>
 
+fun isApplication(): Boolean {
+    if (!isRelease) {
+        return true;
+    }
+    val isApp = extra.has("isApp") && extra["isApp"] == true
+    return isApp
+}
+if (!isApplication()) {
+    apply(plugin = "com.android.library")
+} else {
+    apply(plugin = "com.android.application")
+}
+apply(plugin = "org.jetbrains.kotlin.android")
+
+
 val android = extensions.getByName("android")
 val optimize = (android as GroovyObject).invokeMethod(
     "getDefaultProguardFile",
     "proguard-android-optimize.txt"
 )
+
 android.withGroovyBuilder {
     setProperty("compileSdk", 36)
     "defaultConfig" {
