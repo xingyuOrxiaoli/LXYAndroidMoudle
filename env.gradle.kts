@@ -22,3 +22,5 @@ val deps = mapOf(
     "androidxJunit" to "androidx.test.ext:junit:${version("androidxJunit")}",
     "espresso" to "androidx.test.espresso:espresso-core:${version("espresso")}",
 )
+
+extra["deps"] = deps
