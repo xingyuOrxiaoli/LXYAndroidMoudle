@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "VideoMoudle"
 include(":app")
-include(":videoBaseDemo")
+include(":VideoMediaCodecDemo")
