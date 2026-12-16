@@ -11,7 +11,6 @@ val isRelease = providers.gradleProperty("isRelease").get().toBoolean()
 extensions.configure<CommonExtension<*, *, *, *, *, *>>("android") {
     namespace = "com.lxy.videobasedemo"
 }
-
 if (!isRelease) {
     extensions.configure<ApplicationExtension>("android") {
         defaultConfig {
