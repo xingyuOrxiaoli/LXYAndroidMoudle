@@ -27,6 +27,6 @@ extensions.configure<ApplicationExtension>("android") {
 
 dependencies {
     if (isRelease) {
-        "implementation"(project(":VideoMediaCodecDemo"))
+        "implementation"(project(":VideoBaseDemo"))
     }
 }
