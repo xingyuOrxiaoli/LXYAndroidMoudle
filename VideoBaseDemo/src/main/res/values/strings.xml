@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">VideoBaseDemo</string>
+    <string name="simplePlayer">简单播放器</string>
+    <string name="repack">重打包</string>
 </resources>

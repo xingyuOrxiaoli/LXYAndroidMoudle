@@ -1,12 +1,15 @@
 package com.lxy.videobasedemo.media
 
+import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
+import android.net.Uri
 import android.util.Log
 import java.io.File
 import java.nio.ByteBuffer
 
-abstract class BaseDecoder(private val mediaFilePath: String) : IDecoder {
+abstract class BaseDecoder(private val context: Context, private val mediaFilePath: Uri) :
+    IDecoder {
 
     // 解码是否在运行
     private var mediaIsRunning = true
@@ -56,11 +59,22 @@ abstract class BaseDecoder(private val mediaFilePath: String) : IDecoder {
 
     private fun init(): Boolean {
         Log.i(TAG, "init: 开始初始化")
-        if (mediaFilePath.isEmpty() || !File(mediaFilePath).exists()) {
-            Log.w(TAG, "init: 文件路径为空")
-            mediaStateListener?.decoderError(this, "文件路径为空")
+        try {
+            context.contentResolver.openAssetFileDescriptor(mediaFilePath, "r")?.close()
+        } catch (e: Exception) {
+            mediaStateListener?.decoderError(this, "文件无法打开")
+            Log.w(TAG, "init: 无法解析文件 , ${mediaFilePath.toString()}")
+            e.printStackTrace()
             return false
         }
+//        if (mediaFilePath.path == null || mediaFilePath.path?.isEmpty() == true || !File(
+//                mediaFilePath.path
+//            ).exists()
+//        ) {
+//            Log.w(TAG, "init: 文件路径为空")
+//            mediaStateListener?.decoderError(this, "文件路径为空")
+//            return false
+//        }
 
         if (!check()) {
             return false
@@ -98,7 +112,7 @@ abstract class BaseDecoder(private val mediaFilePath: String) : IDecoder {
     /**
      * 初始化数据提取器
      */
-    abstract fun initExtractor(path: String): IExtractor
+    abstract fun initExtractor(path: Uri): IExtractor
 
     private fun initParams(): Boolean {
         try {
@@ -422,7 +436,7 @@ abstract class BaseDecoder(private val mediaFilePath: String) : IDecoder {
     }
 
     override fun getFilePath(): String {
-        return mediaFilePath
+        return mediaFilePath.path.toString()
     }
 
     override fun withoutSync(): IDecoder {
